@@ -1,4 +1,11 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
-  <rect width="100" height="100" fill="#2c3e50"/>
-  <text x="50" y="70" font-family="monospace" font-size="60" font-weight="bold" fill="#fff" text-anchor="middle">gg</text>
+<svg xmlns="http://www.w3.org/2000/svg" width="1254" height="1254" viewBox="0 0 1254 1254">
+  <title>Roggnet Little Rock</title>
+  <rect id="background" width="1254" height="1254" fill="#FD5C01"/>
+  <g id="little-rock">
+    <path id="rock" fill="#0A0807" d="M 396,989 C 258,989 177,905 177,782 C 177,680 240,557 303,463 C 342,405 374,392 463,354 C 558,313 648,284 729,284 C 843,284 904,352 960,456 C 1015,556 1070,666 1070,760 C 1070,904 976,989 828,989 Z"/>
+    <g id="eyes" fill="#FDF3DF">
+      <ellipse id="left-eye" cx="509.5" cy="629" rx="42.5" ry="77"/>
+      <ellipse id="right-eye" cx="744" cy="629" rx="42" ry="77"/>
+    </g>
+  </g>
 </svg>
