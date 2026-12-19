@@ -78,6 +78,10 @@ permalinks=""
 sections=""
 
 if [ -n "${GGRT_DOCS:-}" ]; then
+  if [ ! -f "$GGRT_DOCS/_index.md" ]; then
+    echo "$GGRT_DOCS/_index.md not found: GGRT_DOCS must be a ggrt docs/ dir" >&2
+    exit 1
+  fi
   mount_docs "$GGRT_DOCS" docs master /docs/
 else
   git=$build/ggrt.git
