@@ -1,0 +1,60 @@
+name: Deploy
+
+# Publishes https://ggrt.roggnet.com with the docs of each ggrt release.
+# Runs daily to pick up new releases, and when ggrt's Release workflow
+# sends a ggrt-release dispatch.
+on:
+  push:
+    branches: [master]
+  schedule:
+    - cron: '17 4 * * *'
+  repository_dispatch:
+    types: [ggrt-release]
+  workflow_dispatch:
+    inputs:
+      ref:
+        description: 'ggrt ref for /docs/. Leave empty for the latest release.'
+        required: false
+        default: ''
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    env:
+      HUGO_VERSION: 0.164.0
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version: stable
+          cache: false
+      - name: Install Hugo
+        run: |
+          wget -O ${{ runner.temp }}/hugo.deb https://github.com/gohugoio/hugo/releases/download/v${HUGO_VERSION}/hugo_extended_${HUGO_VERSION}_linux-amd64.deb
+          sudo dpkg -i ${{ runner.temp }}/hugo.deb
+      - name: Build
+        env:
+          REF: ${{ inputs.ref }}
+        run: ./build.sh
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: public
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4
