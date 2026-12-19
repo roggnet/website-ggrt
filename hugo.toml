@@ -26,6 +26,10 @@ disableKinds = ['taxonomy', 'term']
     pageRef = '/docs'
     weight = 1
   [[menu.main]]
+    name = 'dn42'
+    url = 'https://dn42.roggnet.com/'
+    weight = 2
+  [[menu.main]]
     name = 'News'
     pageRef = '/news'
     weight = 3
