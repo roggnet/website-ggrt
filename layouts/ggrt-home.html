@@ -1,0 +1,22 @@
+{{ define "main" }}
+<main id="content" class="hx:w-full hx:min-w-0">
+  <section class="gg-hero">
+    <div class="gg-home">
+      <h1>{{ .Params.headline | safeHTML }}</h1>
+      <div class="gg-lede">{{ .Content }}</div>
+      <div class="gg-actions">
+        <a class="gg-btn gg-btn-primary" href="{{ "docs/" | relURL }}">Get started →</a>      </div>
+
+      <div class="gg-grid">
+        {{ range .Params.features }}
+        <div class="gg-feature">
+          <span class="gg-feature-icon">{{ partial "utils/icon.html" (dict "name" .icon "attributes" "height=20") }}</span>
+          <h3>{{ .title }}</h3>
+          <p>{{ .text }}</p>
+        </div>
+        {{ end }}
+      </div>
+    </div>
+  </section>
+</main>
+{{ end }}

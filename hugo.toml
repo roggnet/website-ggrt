@@ -50,8 +50,12 @@ disableKinds = ['taxonomy', 'term']
 
   [params.navbar]
     displayTitle = true
-    displayLogo = false
+    displayLogo = true
     width = 'wide'
+    [params.navbar.logo]
+      path = 'favicon.svg'
+      width = '22'
+      height = '22'
 
   [params.page]
     width = 'wide'

@@ -1,0 +1,278 @@
+/* Look and feel shared with dn42.roggnet.com, on top of Hextra.
+   Hextra switches dark mode with a .dark class on <html>, so the dark
+   tokens hang off .dark rather than prefers-color-scheme. */
+
+:root {
+  --bg: #fbfbfa;
+  --bg-elev: #ffffff;
+  --bg-sunk: #f2f2ef;
+  --fg: #16181d;
+  --fg-muted: #5c6370;
+  --fg-faint: #8a909c;
+  --border: #e4e4df;
+  --border-strong: #cfcfc8;
+  --accent: #0f9d6b;
+  --accent-fg: #ffffff;
+  --accent-soft: rgba(15, 157, 107, 0.1);
+  --shadow: 0 1px 2px rgba(16, 24, 40, 0.04), 0 4px 16px rgba(16, 24, 40, 0.04);
+  --radius: 12px;
+  --radius-sm: 8px;
+  --font-sans: "Inter", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+
+  /* Hextra's primary palette, set to the accent green. */
+  --primary-hue: 158deg;
+  --primary-saturation: 83%;
+  --primary-lightness: 34%;
+  --hextra-navbar-height: 60px;
+}
+
+.dark {
+  --bg: #0c0e12;
+  --bg-elev: #13161c;
+  --bg-sunk: #0f1216;
+  --fg: #e7e9ee;
+  --fg-muted: #9aa1ad;
+  --fg-faint: #6b7280;
+  --border: #22262e;
+  --border-strong: #2f3440;
+  --accent: #34d399;
+  --accent-fg: #06281b;
+  --accent-soft: rgba(52, 211, 153, 0.12);
+  --shadow: 0 1px 2px rgba(0, 0, 0, 0.3), 0 8px 24px rgba(0, 0, 0, 0.25);
+
+  --primary-hue: 158deg;
+  --primary-saturation: 64%;
+  --primary-lightness: 52%;
+  --hx-color-dark: #0c0e12;
+}
+
+body {
+  background: var(--bg);
+  color: var(--fg);
+  font-family: var(--font-sans);
+}
+
+code, kbd, pre, samp {
+  font-family: var(--font-mono);
+}
+
+/* Navbar: translucent, blurred, hairline border, pill links. */
+.hextra-nav-container-blur {
+  background: color-mix(in srgb, var(--bg) 82%, transparent) !important;
+  backdrop-filter: saturate(160%) blur(12px);
+  -webkit-backdrop-filter: saturate(160%) blur(12px);
+  box-shadow: none !important;
+  border-bottom: 1px solid var(--border);
+}
+
+.hextra-nav-container nav > a:first-child span {
+  font-family: var(--font-mono);
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+
+.hextra-nav-container nav > a:not(:first-child),
+.hextra-nav-container .hextra-nav-menu-toggle {
+  border-radius: 999px;
+  padding: 0.4rem 0.75rem;
+  margin: 0;
+  transition: color 0.15s, background 0.15s;
+}
+
+.hextra-nav-container nav > a:not(:first-child):hover,
+.hextra-nav-container .hextra-nav-menu-toggle:hover,
+.hextra-nav-container nav > a[aria-current="page"] {
+  background: var(--bg-sunk);
+}
+
+/* Sidebar and footer sit on the page background. */
+.hextra-sidebar-container {
+  background: var(--bg) !important;
+}
+
+.hextra-footer {
+  background: var(--bg) !important;
+  border-top: 1px solid var(--border);
+  margin-top: 80px;
+}
+
+.gg-footer {
+  display: flex;
+  justify-content: center;
+  padding: 28px 0;
+  font-size: 0.875rem;
+  color: var(--fg-faint);
+}
+
+/* Prose: inline code chips, accent-ruled blockquotes. */
+.content :where(:not(pre) > code) {
+  background: var(--bg-sunk);
+  border: 1px solid var(--border);
+  border-radius: 5px;
+  padding: 0.1rem 0.35rem;
+  font-size: 0.86em;
+}
+
+.content blockquote {
+  border: 1px solid var(--border);
+  border-left: 3px solid var(--accent);
+  border-radius: var(--radius-sm);
+  background: var(--bg-elev);
+  padding: 0.9rem 1.1rem;
+  color: var(--fg-muted);
+  font-style: normal;
+}
+
+/* ---- Home ---------------------------------------------------------- */
+
+.gg-home {
+  width: 100%;
+  max-width: 1120px;
+  margin: 0 auto;
+  padding: 0 24px;
+}
+
+.gg-home a {
+  color: var(--fg);
+}
+
+.gg-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.65rem 1.1rem;
+  border-radius: 999px;
+  font-weight: 600;
+  font-size: 0.95rem;
+  text-decoration: none;
+  border: 1px solid var(--border-strong);
+  color: var(--fg);
+  background: var(--bg-elev);
+  transition: transform 0.15s, border-color 0.15s, filter 0.15s;
+}
+
+.gg-btn:hover {
+  border-color: var(--fg-muted);
+  transform: translateY(-1px);
+}
+
+.gg-home a.gg-btn-primary,
+.gg-btn-primary {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--accent-fg);
+}
+
+.gg-btn-primary:hover {
+  border-color: var(--accent);
+  filter: brightness(1.05);
+}
+
+/* Hero */
+.gg-hero {
+  position: relative;
+  padding: 72px 0 8px;
+  overflow: hidden;
+}
+
+.gg-hero::before {
+  /* Faint grid backdrop. */
+  content: "";
+  position: absolute;
+  inset: 0;
+  background-image:
+    linear-gradient(var(--border) 1px, transparent 1px),
+    linear-gradient(90deg, var(--border) 1px, transparent 1px);
+  background-size: 40px 40px;
+  mask-image: radial-gradient(ellipse 70% 60% at 50% 0%, #000 30%, transparent 75%);
+  -webkit-mask-image: radial-gradient(ellipse 70% 60% at 50% 0%, #000 30%, transparent 75%);
+  opacity: 0.6;
+  pointer-events: none;
+}
+
+.gg-hero > .gg-home {
+  position: relative;
+}
+
+.gg-hero h1 {
+  font-size: clamp(2.2rem, 5vw, 3.6rem);
+  line-height: 1.05;
+  letter-spacing: -0.035em;
+  font-weight: 700;
+  margin: 0.75rem 0 1rem;
+}
+
+.gg-hero h1 .gg-accent {
+  font-family: var(--font-mono);
+  font-weight: 600;
+  letter-spacing: -0.04em;
+  color: var(--accent);
+}
+
+.gg-lede {
+  font-size: 1.15rem;
+  color: var(--fg-muted);
+  max-width: 62ch;
+  margin: 0 0 1.75rem;
+}
+
+.gg-lede p {
+  margin: 0;
+}
+
+.gg-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+}
+
+.gg-lede strong {
+  color: var(--fg);
+}
+
+.gg-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 16px;
+  margin-top: 56px;
+}
+
+.gg-feature {
+  padding: 22px;
+  background: var(--bg-elev);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+}
+
+.gg-feature-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 10px;
+  color: var(--accent);
+  background: var(--accent-soft);
+  margin-bottom: 14px;
+}
+
+.gg-feature h3 {
+  font-size: 1.05rem;
+  font-weight: 650;
+  margin: 0 0 0.35rem;
+}
+
+.gg-feature p {
+  margin: 0;
+  color: var(--fg-muted);
+  font-size: 0.95rem;
+  line-height: 1.55;
+}
+
+@media (max-width: 768px) {
+  .gg-grid {
+    grid-template-columns: 1fr;
+  }
+}
