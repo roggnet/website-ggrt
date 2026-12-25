@@ -60,7 +60,7 @@ EOF
 EOF
   fi
   permalinks+="  '$2' = '$4:sections[1:]/:contentbasename/'"$'\n'
-  sections+="  '$2' = '$4'"$'\n'
+  sections+="  '$2' = '$4:sections[1:]/'"$'\n'
 }
 
 # version_menu <name> <url>

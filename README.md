@@ -14,10 +14,15 @@ It's built with [Hugo](https://gohugo.io) and the
 each page as Markdown, for agents.
 
 ```bash
-./build.sh server                         # preview at http://localhost:1313
-GGRT_DOCS=../ggrt/docs ./build.sh server  # preview a local docs checkout
-REF=master ./build.sh                     # build with master's docs at /docs/
+make dev                      # preview ../ggrt/docs at http://localhost:1313
+make dev DOCS=../ggrt-x/docs  # preview another checkout's docs
+make serve                    # preview with the released docs
+make build                    # build into public/
+REF=master ./build.sh         # build with master's docs at /docs/
 ```
+
+Plain `hugo server` shows no docs: `build.sh` writes the config that
+mounts them.
 
 The Deploy workflow publishes the site on every push, daily, and on a
 `ggrt-release` dispatch. Run it by hand with a `ref` to publish other docs,
