@@ -16,7 +16,7 @@ It's built with [Hugo](https://gohugo.io) and the
 each page as Markdown, for agents.
 
 ```bash
-make dev                      # preview ../ggrt/docs at http://localhost:1313
+make dev                      # preview, with ../ggrt/docs at /docs/dev/
 make dev DOCS=../ggrt-x/docs  # preview another checkout's docs
 make serve                    # preview with the released docs
 make build                    # build into public/

@@ -13,7 +13,7 @@
 #   GGRT_REPO  ggrt git repo to read docs from (default: GitHub)
 #   REF        ggrt ref for /docs/ instead of the latest release, e.g. master
 #   KEEP       number of older minor versions to publish (default: 3)
-#   GGRT_DOCS  a local docs/ dir for /docs/, with no older versions, e.g.
+#   GGRT_DOCS  a local docs/ dir for /docs/dev/ instead of master's, e.g.
 #              ../ggrt/docs to preview docs changes
 set -euo pipefail
 cd "$(dirname "$0")"
@@ -83,73 +83,76 @@ if [ -n "${GGRT_DOCS:-}" ]; then
     echo "$GGRT_DOCS/_index.md not found: GGRT_DOCS must be a ggrt docs/ dir" >&2
     exit 1
   fi
-  mount_docs "$GGRT_DOCS" docs master /docs/
-else
-  git=$build/ggrt.git
-  git clone -q --bare --filter=blob:none "$repo" "$git"
+fi
 
-  # Latest patch release of each minor version, newest first.
-  releases=()
-  last_minor=""
-  for tag in $(git -C "$git" tag -l 'v*' --sort=-v:refname | grep -E '^v[0-9]+\.[0-9]+\.[0-9]+$'); do
-    minor=${tag%.*}
-    [ "$minor" = "$last_minor" ] && continue
-    last_minor=$minor
-    git -C "$git" cat-file -e "$tag:docs/_index.md" 2>/dev/null || continue
-    releases+=("$tag")
-  done
+git=$build/ggrt.git
+git clone -q --bare --filter=blob:none "$repo" "$git"
 
-  latest=${REF:-}
-  if [ -z "$latest" ]; then
-    if [ ${#releases[@]} -eq 0 ]; then
-      echo "No release has site docs yet, using master" >&2
-      latest=master
-    else
-      latest=${releases[0]}
-    fi
+# Latest patch release of each minor version, newest first.
+releases=()
+last_minor=""
+for tag in $(git -C "$git" tag -l 'v*' --sort=-v:refname | grep -E '^v[0-9]+\.[0-9]+\.[0-9]+$'); do
+  minor=${tag%.*}
+  [ "$minor" = "$last_minor" ] && continue
+  last_minor=$minor
+  git -C "$git" cat-file -e "$tag:docs/_index.md" 2>/dev/null || continue
+  releases+=("$tag")
+done
+
+latest=${REF:-}
+if [ -z "$latest" ]; then
+  if [ ${#releases[@]} -eq 0 ]; then
+    echo "No release has site docs yet, using master" >&2
+    latest=master
+  else
+    latest=${releases[0]}
   fi
+fi
 
-  older=()
-  for tag in ${releases[@]+"${releases[@]}"}; do
-    [ "${tag%.*}" = "${latest%.*}" ] && continue
-    [ ${#older[@]} -ge "$keep" ] && break
-    older+=("$tag")
-  done
+older=()
+for tag in ${releases[@]+"${releases[@]}"}; do
+  [ "${tag%.*}" = "${latest%.*}" ] && continue
+  [ ${#older[@]} -ge "$keep" ] && break
+  older+=("$tag")
+done
 
-  export_docs() {
-    mkdir -p "$build/docs/$2"
-    git -C "$git" archive "$1" docs | tar -x -C "$build/docs/$2" --strip-components=1
-  }
+export_docs() {
+  mkdir -p "$build/docs/$2"
+  git -C "$git" archive "$1" docs | tar -x -C "$build/docs/$2" --strip-components=1
+}
 
-  export_docs "$latest" latest
-  mount_docs "$build/docs/latest" docs "$latest" /docs/
+export_docs "$latest" latest
+mount_docs "$build/docs/latest" docs "$latest" /docs/
 
-  dev=
-  [ "$latest" = master ] || dev=1
+dev=
+if [ -n "${GGRT_DOCS:-}" ] || [ "$latest" != master ]; then dev=1; fi
 
-  if [ -n "$dev" ] || [ ${#older[@]} -gt 0 ]; then
-    label=$latest
-    case $latest in v*) label=${latest%.*} ;; esac
-    cat >>"$config" <<EOF
+if [ -n "$dev" ] || [ ${#older[@]} -gt 0 ]; then
+  label=$latest
+  case $latest in v*) label=${latest%.*} ;; esac
+  cat >>"$config" <<EOF
 
 [[menu.main]]
   identifier = 'version'
   name = 'Versions'
-  weight = 2
+  weight = 1
 EOF
-    version_menu "$label (latest)" /docs/
-    if [ -n "$dev" ]; then
+  version_menu "$label (latest)" /docs/
+  if [ -n "$dev" ]; then
+    dev_docs=${GGRT_DOCS:-}
+    if [ -z "$dev_docs" ]; then
       export_docs master dev
-      mount_docs "$build/docs/dev" docs-dev master /docs/dev/
-      version_menu 'dev (unreleased)' /docs/dev/
+      dev_docs=$build/docs/dev
     fi
-    for tag in ${older[@]+"${older[@]}"}; do
-      minor=${tag%.*}
-      export_docs "$tag" "$minor"
-      mount_docs "$build/docs/$minor" "docs-$minor" "$tag" "/docs/$minor/"
-      version_menu "$minor" "/docs/$minor/"
-    done
+    mount_docs "$dev_docs" docs-dev master /docs/dev/
+    version_menu 'dev (unreleased)' /docs/dev/
   fi
+  for tag in ${older[@]+"${older[@]}"}; do
+    minor=${tag%.*}
+    export_docs "$tag" "$minor"
+    mount_docs "$build/docs/$minor" "docs-$minor" "$tag" "/docs/$minor/"
+    version_menu "$minor" "/docs/$minor/"
+  done
 fi
 
 printf '\n[permalinks.page]\n%s\n[permalinks.section]\n%s' "$permalinks" "$sections" >>"$config"
