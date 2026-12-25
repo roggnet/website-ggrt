@@ -1,15 +1,15 @@
 name: Deploy
 
 # Publishes https://ggrt.roggnet.com with the docs of each ggrt release.
-# Runs daily to pick up new releases, and when ggrt's Release workflow
-# sends a ggrt-release dispatch.
+# ggrt sends a ggrt-release dispatch on each release, and ggrt-docs when
+# docs/ changes on master. The daily run is a fallback.
 on:
   push:
     branches: [master]
   schedule:
     - cron: '17 4 * * *'
   repository_dispatch:
-    types: [ggrt-release]
+    types: [ggrt-release, ggrt-docs]
   workflow_dispatch:
     inputs:
       ref:

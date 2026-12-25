@@ -6,7 +6,8 @@
 #
 # /docs/ has the latest release. Older minor versions are under
 # /docs/vX.Y/, each from its latest patch release. Releases whose docs/
-# has no _index.md predate the site and are skipped.
+# has no _index.md predate the site and are skipped. /docs/dev/ has
+# master's docs, unless /docs/ already does.
 #
 # Environment:
 #   GGRT_REPO  ggrt git repo to read docs from (default: GitHub)
@@ -123,7 +124,10 @@ else
   export_docs "$latest" latest
   mount_docs "$build/docs/latest" docs "$latest" /docs/
 
-  if [ ${#older[@]} -gt 0 ]; then
+  dev=
+  [ "$latest" = master ] || dev=1
+
+  if [ -n "$dev" ] || [ ${#older[@]} -gt 0 ]; then
     label=$latest
     case $latest in v*) label=${latest%.*} ;; esac
     cat >>"$config" <<EOF
@@ -134,7 +138,12 @@ else
   weight = 2
 EOF
     version_menu "$label (latest)" /docs/
-    for tag in "${older[@]}"; do
+    if [ -n "$dev" ]; then
+      export_docs master dev
+      mount_docs "$build/docs/dev" docs-dev master /docs/dev/
+      version_menu 'dev (unreleased)' /docs/dev/
+    fi
+    for tag in ${older[@]+"${older[@]}"}; do
       minor=${tag%.*}
       export_docs "$tag" "$minor"
       mount_docs "$build/docs/$minor" "docs-$minor" "$tag" "/docs/$minor/"

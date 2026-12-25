@@ -6,7 +6,9 @@ and are pulled in at build time:
 
 - `/docs/` has the latest release.
 - `/docs/vX.Y/` has older minor versions, picked from the Versions menu.
-  Only the latest one is searchable.
+- `/docs/dev/` has master's docs, also in the Versions menu.
+
+Only the latest release's docs are searchable.
 
 It's built with [Hugo](https://gohugo.io) and the
 [Hextra](https://imfing.github.io/hextra/) theme, a Hugo module pinned in
@@ -24,6 +26,7 @@ REF=master ./build.sh         # build with master's docs at /docs/
 Plain `hugo server` shows no docs: `build.sh` writes the config that
 mounts them.
 
-The Deploy workflow publishes the site on every push, daily, and on a
-`ggrt-release` dispatch. Run it by hand with a `ref` to publish other docs,
+The Deploy workflow publishes the site on every push, daily, and when ggrt
+sends a dispatch: `ggrt-release` on a release, `ggrt-docs` when its docs
+change on master. Run it by hand with a `ref` to publish other docs,
 e.g. `gh workflow run deploy.yml -f ref=master`.
