@@ -12,6 +12,6 @@ build:
 serve:
 	./build.sh server
 
-# Preview at http://localhost:1313 with a local ggrt checkout's docs.
+# Same, with a local ggrt checkout's docs at /docs/dev/.
 dev:
 	GGRT_DOCS=$(DOCS) ./build.sh server

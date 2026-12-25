@@ -105,6 +105,44 @@ code, kbd, pre, samp {
   color: var(--fg-faint);
 }
 
+/* Docs version chooser, pinned above the sidebar's scrolling list. */
+.gg-version {
+  display: block;
+  flex-shrink: 0;
+  padding: 1rem 1.5rem 0.5rem;
+}
+
+@media (min-width: 768px) {
+  .hextra-sidebar-container:has(.gg-version) {
+    height: calc(100vh - var(--hextra-navbar-height));
+  }
+
+  .hextra-sidebar-container:has(.gg-version) .hextra-scrollbar {
+    height: auto;
+    min-height: 0;
+  }
+}
+
+.gg-version span {
+  display: block;
+  margin-bottom: 0.35rem;
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: var(--fg-muted);
+}
+
+.gg-version select {
+  width: 100%;
+  padding: 0.45rem 0.6rem;
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: var(--fg);
+  background: var(--bg-elev);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+}
+
 /* Prose: inline code chips, accent-ruled blockquotes. */
 .content :where(:not(pre) > code) {
   background: var(--bg-sunk);

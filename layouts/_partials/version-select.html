@@ -1,0 +1,18 @@
+{{- /* Docs version chooser. build.sh lists the versions in the version menu.
+  Links to the same page in the other version, or its front page if it has
+  none. */ -}}
+{{- $section := .Section -}}
+{{- $page := strings.TrimPrefix (printf "/%s" $section) .Path -}}
+{{- $versions := site.Menus.version -}}
+{{- if and (gt (len $versions) 1) (where $versions "Params.section" $section) -}}
+<label class="gg-version">
+  <span>Version</span>
+  <select autocomplete="off" onchange="const url = this.value; this.selectedIndex = [...this.options].findIndex(o => o.defaultSelected); location.href = url">
+    {{- range $versions }}
+    {{- $url := .URL -}}
+    {{- with site.GetPage (printf "/%s%s" .Params.section $page) }}{{ $url = .RelPermalink }}{{ end }}
+    <option value="{{ $url }}"{{ if eq .Params.section $section }} selected{{ end }}>{{ .Name }}</option>
+    {{- end }}
+  </select>
+</label>
+{{- end -}}
