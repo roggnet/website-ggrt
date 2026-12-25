@@ -10,7 +10,8 @@
 # master's docs, unless /docs/ already does.
 #
 # Environment:
-#   GGRT_REPO  ggrt git repo to read docs from (default: GitHub)
+#   GGRT_REPO  ggrt git repo to read docs from (default: GitHub, or
+#              GGRT_DOCS's checkout)
 #   REF        ggrt ref for /docs/ instead of the latest release, e.g. master
 #   KEEP       number of older minor versions to publish (default: 3)
 #   GGRT_DOCS  a local docs/ dir for /docs/dev/ instead of master's, e.g.
@@ -89,8 +90,15 @@ if [ -n "${GGRT_DOCS:-}" ]; then
   fi
 fi
 
-git=$build/ggrt.git
-git clone -q --bare --filter=blob:none "$repo" "$git"
+# With GGRT_DOCS, read releases from its checkout: cloning is slow.
+git=
+if [ -n "${GGRT_DOCS:-}" ] && [ -z "${GGRT_REPO:-}" ]; then
+  git=$(git -C "$GGRT_DOCS" rev-parse --path-format=absolute --git-common-dir 2>/dev/null || true)
+fi
+if [ -z "$git" ]; then
+  git=$build/ggrt.git
+  git clone -q --bare --filter=blob:none "$repo" "$git"
+fi
 
 # Latest patch release of each minor version, newest first.
 releases=()
