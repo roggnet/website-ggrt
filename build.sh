@@ -64,14 +64,18 @@ EOF
   sections+="  '$2' = '$4:sections[1:]/'"$'\n'
 }
 
-# version_menu <name> <url>
-version_menu() {
+# add_version <name> <section> <url>
+versions=0
+add_version() {
+  versions=$((versions + 1))
   cat >>"$config" <<EOF
 
-[[menu.main]]
+[[menu.version]]
   name = '$1'
-  parent = 'version'
-  url = '$2'
+  url = '$3'
+  weight = $versions
+  [menu.version.params]
+    section = '$2'
 EOF
 }
 
@@ -127,33 +131,26 @@ mount_docs "$build/docs/latest" docs "$latest" /docs/
 dev=
 if [ -n "${GGRT_DOCS:-}" ] || [ "$latest" != master ]; then dev=1; fi
 
-if [ -n "$dev" ] || [ ${#older[@]} -gt 0 ]; then
-  label=$latest
-  case $latest in v*) label=${latest%.*} ;; esac
-  cat >>"$config" <<EOF
+label=$latest
+case $latest in v*) label="${latest%.*} (latest)" ;; esac
+add_version "$label" docs /docs/
 
-[[menu.main]]
-  identifier = 'version'
-  name = 'Versions'
-  weight = 1
-EOF
-  version_menu "$label (latest)" /docs/
-  if [ -n "$dev" ]; then
-    dev_docs=${GGRT_DOCS:-}
-    if [ -z "$dev_docs" ]; then
-      export_docs master dev
-      dev_docs=$build/docs/dev
-    fi
-    mount_docs "$dev_docs" docs-dev master /docs/dev/
-    version_menu 'dev (unreleased)' /docs/dev/
+if [ -n "$dev" ]; then
+  dev_docs=${GGRT_DOCS:-}
+  if [ -z "$dev_docs" ]; then
+    export_docs master dev
+    dev_docs=$build/docs/dev
   fi
-  for tag in ${older[@]+"${older[@]}"}; do
-    minor=${tag%.*}
-    export_docs "$tag" "$minor"
-    mount_docs "$build/docs/$minor" "docs-$minor" "$tag" "/docs/$minor/"
-    version_menu "$minor" "/docs/$minor/"
-  done
+  mount_docs "$dev_docs" docs-dev master /docs/dev/
+  add_version 'dev (unreleased)' docs-dev /docs/dev/
 fi
+
+for tag in ${older[@]+"${older[@]}"}; do
+  minor=${tag%.*}
+  export_docs "$tag" "$minor"
+  mount_docs "$build/docs/$minor" "docs-$minor" "$tag" "/docs/$minor/"
+  add_version "$minor" "docs-$minor" "/docs/$minor/"
+done
 
 printf '\n[permalinks.page]\n%s\n[permalinks.section]\n%s' "$permalinks" "$sections" >>"$config"
 

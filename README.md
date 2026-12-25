@@ -5,8 +5,10 @@ docs live in [roggnet/ggrt](https://github.com/roggnet/ggrt/tree/master/docs)
 and are pulled in at build time:
 
 - `/docs/` has the latest release.
-- `/docs/vX.Y/` has older minor versions, picked from the Versions menu.
-- `/docs/dev/` has master's docs, also in the Versions menu.
+- `/docs/vX.Y/` has older minor versions.
+- `/docs/dev/` has master's docs.
+
+Pick a version at the top of the docs sidebar.
 
 Only the latest release's docs are searchable.
 
