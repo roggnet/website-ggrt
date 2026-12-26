@@ -1,8 +1,16 @@
 {{- /* Hextra's render-link (v0.13.0), plus: links that leave docs/
-  (../AGENTS.md) go to the file on GitHub at the docs version's ref. */ -}}
+  (../AGENTS.md, or ../../AGENTS.md from docs/bgp/) go to the file on GitHub
+  at the docs version's ref. */ -}}
 {{- $repoLink := "" -}}
 {{- if strings.HasPrefix .Destination "../" -}}
-  {{- $repoLink = printf "https://github.com/roggnet/ggrt/blob/%s/%s" (.Page.Params.ref | default "master") (strings.TrimPrefix "../" .Destination) -}}
+  {{- $dir := "" -}}
+  {{- with .PageInner.File -}}
+    {{- $dir = strings.TrimPrefix $.PageInner.Section (path.Clean .Dir) -}}
+  {{- end -}}
+  {{- $repoPath := path.Join "docs" $dir .Destination -}}
+  {{- if not (strings.HasPrefix $repoPath "docs/") -}}
+    {{- $repoLink = printf "https://github.com/roggnet/ggrt/blob/%s/%s" (.Page.Params.ref | default "master") $repoPath -}}
+  {{- end -}}
 {{- end -}}
 {{- if $repoLink -}}
 <a href="{{ $repoLink | safeURL }}" target="_blank" rel="noopener">{{ .Text | safeHTML }}</a>
